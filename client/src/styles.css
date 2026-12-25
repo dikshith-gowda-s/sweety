@@ -711,3 +711,9 @@ body::before {
 /* Login and sign-up */
 .auth__main { background: transparent; }
 .auth__brand { box-shadow: 30px 0 80px -40px rgb(255 77 141 / 40%); }
+
+/* Calendar bar colour fix (dark theme) */
+.heat__bar { background-color: rgb(255 255 255 / 9%); }
+.heat__bar--ok { background-color: #4ade80; }
+.heat__bar--high { background-color: #fbbf24; }
+.heat__bar--low { background-color: #60a5fa; }
