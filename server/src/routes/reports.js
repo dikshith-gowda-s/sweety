@@ -4,6 +4,7 @@ import { HttpError } from '../utils/httpError.js';
 import { parseReportDate } from '../utils/reportDate.js';
 import { cachedReport } from '../cache/cache.js';
 import { buildAllReports, buildReport, buildTrend, TREND_DAYS } from '../services/reportsService.js';
+import { buildInsights } from '../services/insightsService.js';
 
 const router = Router();
 router.use(requireAuth, requireRole('patient'));
@@ -29,6 +30,12 @@ router.get('/trend', async (req, res) => {
   const date = parseReportDate(req.query.date);
   const days = parseTrendDays(req.query.days);
   await sendCached(res, req.user.id, `trend:${date}:${days}`, () => buildTrend(req.user.id, date, days));
+});
+
+// GET /api/reports/insights?date= -> month calendar, time in range and plain-language insights
+router.get('/insights', async (req, res) => {
+  const date = parseReportDate(req.query.date);
+  await sendCached(res, req.user.id, `insights:${date}`, () => buildInsights(req.user.id, date));
 });
 
 // GET /api/reports/daily | /month-to-date | /monthly ?date=2026-10-15
