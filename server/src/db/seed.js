@@ -9,6 +9,7 @@ if (process.env.NODE_ENV === 'production' && process.env.ALLOW_SEED !== 'true') 
 }
 
 const DEMO_USER = { name: 'Asha Demo', email: 'demo@sweety.app', password: 'Demo@12345' };
+const DEMO_DOCTOR = { name: 'Dr. Meera Rao', email: 'doctor@sweety.app', password: 'Doctor@12345' };
 const DAYS = 60; // covers this month and the whole previous month
 
 // Typical ranges per slot (mg/dl), so the demo data looks realistic.
@@ -46,26 +47,33 @@ function buildReadings(today) {
   return rows;
 }
 
+async function createUser(client, { name, email, password }, role) {
+  await client.query('DELETE FROM users WHERE email = $1', [email]); // their data goes too (ON DELETE CASCADE)
+  const passwordHash = await bcrypt.hash(password, 10);
+  const { rows } = await client.query(
+    'INSERT INTO users (name, email, password_hash, role) VALUES ($1, $2, $3, $4) RETURNING id',
+    [name, email, passwordHash, role],
+  );
+  return rows[0];
+}
+
 const client = await pool.connect();
 try {
   await client.query('BEGIN');
-  await client.query('DELETE FROM users WHERE email = $1', [DEMO_USER.email]); // readings go too (ON DELETE CASCADE)
-
-  const passwordHash = await bcrypt.hash(DEMO_USER.password, 10);
-  const { rows: [user] } = await client.query(
-    'INSERT INTO users (name, email, password_hash) VALUES ($1, $2, $3) RETURNING id',
-    [DEMO_USER.name, DEMO_USER.email, passwordHash],
-  );
+  const patient = await createUser(client, DEMO_USER, 'patient');
+  const doctor = await createUser(client, DEMO_DOCTOR, 'doctor');
 
   const readings = buildReadings(todayIn(config.timezone));
   await client.query(
     `INSERT INTO readings (user_id, reading_date, slot, value)
      SELECT $1, t.d::date, t.s, t.v FROM unnest($2::text[], $3::text[], $4::int[]) AS t(d, s, v)`,
-    [user.id, readings.map((r) => r.date), readings.map((r) => r.slot), readings.map((r) => r.value)],
+    [patient.id, readings.map((r) => r.date), readings.map((r) => r.slot), readings.map((r) => r.value)],
   );
+  await client.query('INSERT INTO doctor_patients (doctor_id, patient_id) VALUES ($1, $2)', [doctor.id, patient.id]);
 
   await client.query('COMMIT');
   console.log(`✅ Seeded ${readings.length} readings for ${DEMO_USER.email} (password: ${DEMO_USER.password})`);
+  console.log(`✅ Seeded doctor ${DEMO_DOCTOR.email} (password: ${DEMO_DOCTOR.password}), linked to ${DEMO_USER.name}`);
 } catch (err) {
   await client.query('ROLLBACK');
   console.error('❌ Seeding failed:', err.message);

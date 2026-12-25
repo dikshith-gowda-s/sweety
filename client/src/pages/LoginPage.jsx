@@ -4,7 +4,10 @@ import { useAuth } from '../auth/AuthContext.jsx';
 import { AuthLayout } from '../components/AuthLayout.jsx';
 import { PasswordField, TextField } from '../components/TextField.jsx';
 
-const DEMO = { email: 'demo@sweety.app', password: 'Demo@12345' };
+const DEMOS = [
+  { label: 'Patient demo', email: 'demo@sweety.app', password: 'Demo@12345' },
+  { label: 'Doctor demo', email: 'doctor@sweety.app', password: 'Doctor@12345' },
+];
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -44,13 +47,19 @@ export default function LoginPage() {
           {busy ? 'Logging in…' : 'Log in'}
         </button>
       </form>
-      <button
-        type="button"
-        className="btn btn--ghost btn--block demo-btn"
-        onClick={() => { setEmail(DEMO.email); setPassword(DEMO.password); setError(''); }}
-      >
-        Fill in the demo account
-      </button>
+      <p className="demo-label">Or try a demo account</p>
+      <div className="demo-row">
+        {DEMOS.map((d) => (
+          <button
+            key={d.label}
+            type="button"
+            className="btn btn--ghost"
+            onClick={() => { setEmail(d.email); setPassword(d.password); setError(''); }}
+          >
+            {d.label}
+          </button>
+        ))}
+      </div>
     </AuthLayout>
   );
 }

@@ -330,3 +330,41 @@ button, input, select { font: inherit; color: inherit; }
 .grid-2 { align-items: stretch; }
 .grid-2 > .card { display: flex; flex-direction: column; }
 .grid-2 .pager { margin-top: auto; padding-top: 14px; }
+
+/* ---------- Login demo buttons ---------- */
+.demo-label { margin: 22px 0 10px; text-align: center; color: var(--muted); font-size: 0.9rem; font-weight: 600; }
+.demo-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* ---------- Share with doctor ---------- */
+.share-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: start; max-width: 640px; }
+.share-form .btn { margin-top: 30px; min-height: 52px; }
+.share-list { margin-top: 16px; max-width: 640px; }
+@media (max-width: 560px) {
+  .share-form { grid-template-columns: 1fr; }
+  .share-form .btn { margin-top: 0; }
+}
+
+/* ---------- Doctor view ---------- */
+.hero-card--doctor {
+  background:
+    radial-gradient(80% 120% at 100% 0%, rgb(77 171 247 / 45%) 0%, transparent 60%),
+    linear-gradient(135deg, #1c64c2, #5f3dc4);
+}
+.eyebrow--muted { color: var(--muted); opacity: 1; }
+.card__title { font-size: 1.2rem; font-weight: 800; margin-bottom: 12px; }
+.doctor-layout { display: grid; gap: 24px; grid-template-columns: 300px minmax(0, 1fr); align-items: start; }
+@media (max-width: 900px) { .doctor-layout { grid-template-columns: 1fr; } }
+.doctor-main { display: grid; gap: 24px; }
+.patient-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.patient {
+  width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px; text-align: left; cursor: pointer;
+  border-radius: 14px; border: 1.5px solid var(--border); background: var(--surface);
+}
+.patient:hover { background: var(--surface-2); }
+.patient[aria-current='true'] { border-color: var(--brand); background: var(--brand-50); }
+.patient__avatar {
+  flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px;
+  background: linear-gradient(135deg, #f06595, #862e9c); color: #fff; font-weight: 800;
+}
+.patient__name { display: block; font-weight: 800; }
+.patient__meta { display: block; color: var(--muted); font-size: 0.85rem; }

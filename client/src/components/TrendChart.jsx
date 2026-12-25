@@ -22,7 +22,7 @@ function ChartTooltip({ active, payload }) {
   );
 }
 
-export function TrendChart({ date, version }) {
+export function TrendChart({ date, version, basePath = '/reports' }) {
   const [days, setDays] = useState(30);
   const [trend, setTrend] = useState(null);
   const [error, setError] = useState('');
@@ -30,11 +30,11 @@ export function TrendChart({ date, version }) {
   useEffect(() => {
     let cancelled = false;
     setError('');
-    api(`/reports/trend?date=${date}&days=${days}`)
+    api(`${basePath}/trend?date=${date}&days=${days}`)
       .then((data) => { if (!cancelled) setTrend(data); })
       .catch((err) => { if (!cancelled) setError(err.message); });
     return () => { cancelled = true; };
-  }, [date, days, version]);
+  }, [date, days, version, basePath]);
 
   const points = trend?.points ?? [];
   const logged = points.filter((p) => p.count > 0);

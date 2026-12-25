@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { requireAuth } from '../middleware/auth.js';
+import { requireAuth, requireRole } from '../middleware/auth.js';
 import { validateReading } from '../utils/readingValidation.js';
 import { isValidDateString } from '../utils/dates.js';
 import { badRequest } from '../utils/httpError.js';
@@ -8,7 +8,7 @@ import {
 } from '../services/readingsService.js';
 
 const router = Router();
-router.use(requireAuth);
+router.use(requireAuth, requireRole('patient'));
 
 // GET /api/readings?page=1&limit=20&date=2026-12-25 (date is optional)
 router.get('/', async (req, res) => {

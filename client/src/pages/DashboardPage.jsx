@@ -8,6 +8,7 @@ import { ReadingForm } from '../components/ReadingForm.jsx';
 import { ReportsPanel } from '../components/ReportsPanel.jsx';
 import { SlotCard } from '../components/SlotCard.jsx';
 import { useToast } from '../components/Toast.jsx';
+import { ShareWithDoctor } from '../components/ShareWithDoctor.jsx';
 import { SLOTS } from '../lib/glucose.js';
 import { formatLongDate, todayISO } from '../lib/dates.js';
 
@@ -159,6 +160,10 @@ export default function DashboardPage() {
             <HistoryPanel version={version} />
           </section>
         </div>
+
+        <section className="card" aria-labelledby="share-title">
+          <ShareWithDoctor />
+        </section>
 
         <p className="note">
           Target ranges are general guidance (fasting 70–130, after meals 70–180 mg/dl), not medical advice.

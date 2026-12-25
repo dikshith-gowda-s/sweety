@@ -5,6 +5,8 @@ import { config } from './config.js';
 import authRoutes from './routes/auth.js';
 import readingRoutes from './routes/readings.js';
 import reportRoutes from './routes/reports.js';
+import doctorRoutes from './routes/doctor.js';
+import sharingRoutes from './routes/sharing.js';
 
 export function createApp() {
   const app = express();
@@ -16,6 +18,8 @@ export function createApp() {
   app.use('/api/auth', authRoutes);
   app.use('/api/readings', readingRoutes);
   app.use('/api/reports', reportRoutes);
+  app.use('/api/sharing', sharingRoutes);
+  app.use('/api/doctor', doctorRoutes);
 
   app.use((req, res) => res.status(404).json({ error: 'Not found' }));
   // eslint-disable-next-line no-unused-vars
