@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../api.js';
 import { MonthHeatmap } from './MonthHeatmap.jsx';
 import { TimeInRange } from './TimeInRange.jsx';
+import { Month3DCard } from './Month3DCard.jsx';
 
 const TAGS = { good: 'Good news', warn: 'Heads up', info: 'Pattern' };
 
@@ -59,6 +60,7 @@ export function InsightsBoard({ basePath = '/reports', date, version, onSelectDa
       <section className="card" aria-labelledby="insights-title">
         <InsightsList insights={data.insights} />
       </section>
+      <Month3DCard month={data.month} selected={date} onSelect={onSelectDate} />
       <div className="grid-2 grid-2--even">
         <section className="card" aria-labelledby="heatmap-title">
           <MonthHeatmap month={data.month} selected={date} onSelect={onSelectDate} />
