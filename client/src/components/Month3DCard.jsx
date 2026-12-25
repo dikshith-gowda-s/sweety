@@ -37,9 +37,9 @@ export function Month3DCard({ month, selected, onSelect }) {
           </Suspense>
         </SceneBoundary>
         <div className="scene__legend" aria-hidden="true">
-          <span><i style={{ background: '#4ade80' }} /> In range</span>
-          <span><i style={{ background: '#fbbf24' }} /> High</span>
-          <span><i style={{ background: '#60a5fa' }} /> Low</span>
+          <span><i style={{ background: '#4ade80' }} /> All in range</span>
+          <span><i style={{ background: '#fbbf24' }} /> Had a high</span>
+          <span><i style={{ background: '#60a5fa' }} /> Had a low</span>
           <span><i style={{ background: 'rgb(74 222 128 / 35%)' }} /> Glass = 70–180 target</span>
         </div>
       </div>

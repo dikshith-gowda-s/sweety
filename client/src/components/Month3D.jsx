@@ -10,7 +10,7 @@ const STATUS_WORDS = { ok: 'in range', high: 'high', low: 'low' };
 
 /** Maps an average (40-300 mg/dl) to a tower height. Days without readings get a thin slab. */
 export const heightFor = (average) =>
-  average == null ? 0.08 : 0.3 + ((Math.min(300, Math.max(40, average)) - 40) / 260) * 4.2;
+  average == null ? 0.08 : 0.3 + ((Math.min(220, Math.max(80, average)) - 80) / 140) * 4.2;
 
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
@@ -20,7 +20,8 @@ function Tower({ day, position, delay, selected, onSelect, animate }) {
   const startedAt = useRef(null);
   const [hovered, setHovered] = useState(false);
   const target = heightFor(day.future ? null : day.average);
-  const color = day.future ? '#1f1c2b' : COLORS[day.status ?? 'none'];
+  const worst = day.slots && Object.values(day.slots).includes('low') ? 'low' : day.slots && Object.values(day.slots).includes('high') ? 'high' : day.status;
+  const color = day.future ? '#1f1c2b' : COLORS[worst ?? 'none'];
   const active = hovered || selected;
 
   // Every frame: grow the tower up (staggered by `delay`) and gently enlarge it when hovered.
