@@ -2,18 +2,19 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { api } from '../api.js';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { AppHeader } from '../components/AppHeader.jsx';
+import { GlucoseGauge } from '../components/GlucoseGauge.jsx';
 import { HistoryPanel } from '../components/HistoryPanel.jsx';
+import { InsightsBoard } from '../components/InsightsBoard.jsx';
 import { Modal } from '../components/Modal.jsx';
+import { ReadAloud } from '../components/ReadAloud.jsx';
 import { ReadingForm } from '../components/ReadingForm.jsx';
 import { ReportsPanel } from '../components/ReportsPanel.jsx';
+import { ShareWithDoctor } from '../components/ShareWithDoctor.jsx';
 import { SlotCard } from '../components/SlotCard.jsx';
 import { useToast } from '../components/Toast.jsx';
-import { ShareWithDoctor } from '../components/ShareWithDoctor.jsx';
-import { InsightsBoard } from '../components/InsightsBoard.jsx';
-import { ReadAloud } from '../components/ReadAloud.jsx';
-import { shortName } from '../lib/names.js';
 import { SLOTS } from '../lib/glucose.js';
 import { formatLongDate, todayISO } from '../lib/dates.js';
+import { shortName } from '../lib/names.js';
 
 // The chart library is large, so it is only downloaded when the dashboard needs it.
 const TrendChart = lazy(() => import('../components/TrendChart.jsx').then((m) => ({ default: m.TrendChart })));
@@ -33,7 +34,7 @@ export default function DashboardPage() {
   const [reports, setReports] = useState(null);
   const [error, setError] = useState('');
   const [editing, setEditing] = useState(null); // { mode: 'add', slot } or { mode: 'edit', reading }
-  const [version, setVersion] = useState(0); // bumps after every change so the chart and history refresh
+  const [version, setVersion] = useState(0); // bumps after every change so every panel refreshes
   const latestRequest = useRef(0);
 
   const load = useCallback(async () => {
@@ -53,6 +54,7 @@ export default function DashboardPage() {
   const readings = current ? current.daily.readings : null;
   const bySlot = Object.fromEntries((readings ?? []).map((r) => [r.slot, r]));
   const count = readings?.length ?? 0;
+  const latest = readings?.length ? readings[readings.length - 1] : null;
   const isToday = date === today;
 
   async function save(values) {
@@ -87,7 +89,7 @@ export default function DashboardPage() {
       <a href="#main" className="skip-link">Skip to content</a>
       <AppHeader />
       <main id="main" className="container page">
-        <section className="hero-card" aria-labelledby="hero-title">
+        <section className="hero-card hero-card--main" aria-labelledby="hero-title">
           <div>
             <p className="eyebrow">{isToday ? `Today · ${formatLongDate(today)}` : `Viewing ${formatLongDate(date)}`}</p>
             <h1 id="hero-title">{greeting()}, {shortName(user.name)} 👋</h1>
@@ -97,15 +99,7 @@ export default function DashboardPage() {
                 <div className="progress__fill" style={{ width: `${(count / 4) * 100}%` }} />
               </div>
             </div>
-          </div>
-          <div className="hero-card__tools">
-            <div className="date-control">
-              <label htmlFor="view-date">Date</label>
-              <input id="view-date" type="date" value={date} max={today} onChange={changeDate} />
-            </div>
-            <div className="row">
-              <ReadAloud reports={current} isToday={isToday} />
-              {!isToday && <button type="button" className="btn btn--glass" onClick={() => setDate(today)}>Back to today</button>}
+            <div className="hero-card__actions">
               <button
                 type="button"
                 className="btn btn--light"
@@ -113,8 +107,15 @@ export default function DashboardPage() {
               >
                 + Add reading
               </button>
+              <ReadAloud reports={current} isToday={isToday} />
+              <div className="date-control">
+                <label htmlFor="view-date">Date</label>
+                <input id="view-date" type="date" value={date} max={today} onChange={changeDate} />
+              </div>
+              {!isToday && <button type="button" className="btn btn--glass" onClick={() => setDate(today)}>Back to today</button>}
             </div>
           </div>
+          <GlucoseGauge key={latest?.id ?? 'none'} reading={latest} isToday={isToday} loading={readings === null} />
         </section>
 
         {error && (

@@ -415,3 +415,70 @@ html.text-lg { font-size: 20px; }
 .tir__dot { width: 14px; height: 14px; border-radius: 50%; }
 .tir__count { color: var(--muted); font-size: 0.82rem; min-width: 8ch; text-align: right; }
 .tir__note { color: var(--muted); font-size: 0.85rem; margin-top: auto; padding-top: 14px; }
+
+/* =========================================================
+   Visual upgrade (v2)
+   ========================================================= */
+
+/* ---------- Hero with glucose gauge ---------- */
+.hero-card--main { grid-template-columns: minmax(0, 1fr) minmax(240px, 320px); align-items: center; }
+.hero-card__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 22px; }
+@media (max-width: 760px) { .hero-card--main { grid-template-columns: 1fr; } }
+.gauge { margin: 0; width: 100%; max-width: 320px; justify-self: center; display: grid; justify-items: center; }
+.gauge svg { width: 100%; height: auto; overflow: visible; }
+.gauge__track { fill: none; stroke: rgb(255 255 255 / 18%); stroke-width: 14; stroke-linecap: round; }
+.gauge__zone { fill: none; stroke-width: 14; }
+.gauge__zone--low { stroke: #74c0fc; }
+.gauge__zone--ok { stroke: #8ce99a; }
+.gauge__zone--high { stroke: #ffc078; }
+.gauge__tick { fill: rgb(255 255 255 / 85%); font-size: 10px; font-weight: 700; font-family: inherit; }
+.gauge__needle {
+  transform-box: view-box; transform-origin: 120px 124px;
+  transition: transform 1.2s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+.gauge__needle line { stroke: #fff; stroke-width: 4; stroke-linecap: round; }
+.gauge__needle circle { fill: #fff; }
+.gauge__caption { display: grid; justify-items: center; gap: 4px; margin-top: -4px; }
+.gauge__value { font-size: 2.6rem; font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
+.gauge__value small { font-size: 1rem; font-weight: 600; opacity: 0.85; letter-spacing: 0; }
+.gauge__meta { font-weight: 600; font-size: 0.92rem; opacity: 0.92; }
+
+/* ---------- Calendar with 4 slot bars per day ---------- */
+.heat {
+  display: flex; flex-direction: column; justify-content: space-between; align-items: stretch;
+  padding: 7px; text-align: left; place-items: unset;
+}
+.heat__day { font-size: 0.88rem; line-height: 1; }
+.heat--ok { background: #eef9f0; color: #1e5f2c; }
+.heat--high { background: #fff4e6; color: #7a3d00; }
+.heat--low { background: #eaf3ff; color: #154a94; }
+.heat__bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
+.heat__bar { display: block; height: 9px; border-radius: 3px; background: #e9e1dc; }
+.heat__bar--ok { background: #2f9e44; }
+.heat__bar--high { background: #f08c00; }
+.heat__bar--low { background: #1c7ed6; }
+.heat__bar--empty { background: #e9e1dc; }
+.heat-legend i.heat__bar { width: 18px; height: 9px; border-radius: 3px; }
+
+/* ---------- Insight cards ---------- */
+.insights { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.insight { padding: 18px; gap: 14px; align-items: center; font-weight: 500; }
+.insight__icon { width: 48px; height: 48px; border-radius: 14px; font-size: 1.4rem; box-shadow: var(--shadow-sm); }
+.insight__tag { text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.72rem; font-weight: 800; color: var(--muted); margin-bottom: 2px; }
+.insight--good .insight__tag { color: var(--ok); }
+.insight--warn .insight__tag { color: var(--high); }
+.insight--info .insight__tag { color: var(--brand-600); }
+.insight__text strong { font-weight: 800; color: var(--text); }
+
+/* ---------- This month vs last month ---------- */
+.tir-compare { display: grid; gap: 10px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
+.tir-compare__row { display: grid; grid-template-columns: 100px minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.tir-compare__label { font-weight: 700; font-size: 0.9rem; }
+.tir-compare__bar { display: flex; height: 12px; border-radius: 999px; overflow: hidden; background: var(--surface-2); }
+.tir-compare__bar i { display: block; height: 100%; transition: width 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.tir-compare__value { color: var(--muted); font-weight: 700; font-size: 0.85rem; min-width: 11ch; text-align: right; }
+
+/* ---------- Doctor view: patients as chips, reports full width ---------- */
+.doctor-layout { grid-template-columns: 1fr; }
+.patient-list { display: flex; flex-wrap: wrap; gap: 10px; }
+.patient { width: auto; min-width: 260px; }

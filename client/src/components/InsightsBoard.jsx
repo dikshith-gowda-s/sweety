@@ -3,6 +3,12 @@ import { api } from '../api.js';
 import { MonthHeatmap } from './MonthHeatmap.jsx';
 import { TimeInRange } from './TimeInRange.jsx';
 
+const TAGS = { good: 'Good news', warn: 'Heads up', info: 'Pattern' };
+
+/** Makes the key numbers stand out: "55 days", "5%", "173 mg/dl". */
+const emphasise = (text) =>
+  text.split(/(\d+(?:\.\d+)?(?:%| mg\/dl| days)?)/g).map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part));
+
 function InsightsList({ insights }) {
   return (
     <>
@@ -19,7 +25,10 @@ function InsightsList({ insights }) {
           {insights.map((i) => (
             <li key={i.id} className={`insight insight--${i.tone}`}>
               <span className="insight__icon" aria-hidden="true">{i.icon}</span>
-              <p>{i.text}</p>
+              <div>
+                <p className="insight__tag">{TAGS[i.tone]}</p>
+                <p className="insight__text">{emphasise(i.text)}</p>
+              </div>
             </li>
           ))}
         </ul>

@@ -13,7 +13,9 @@ const PERIODS = [
   { key: 'monthly', label: 'Last month' },
 ];
 
-/** Animated donut of how many readings were low / in range / high. */
+const totalOf = (t) => t.low + t.ok + t.high;
+
+/** Animated donut of low / in range / high, plus a this-month vs last-month comparison. */
 export function TimeInRange({ data }) {
   const [period, setPeriod] = useState('monthToDate');
   const [ready, setReady] = useState(false); // start at 0 so the ring animates in
@@ -24,8 +26,8 @@ export function TimeInRange({ data }) {
   }, []);
 
   const t = data[period];
-  const total = t.low + t.ok + t.high;
-  const pct = (n) => (total ? Math.round((n / total) * 100) : 0);
+  const total = totalOf(t);
+  const pct = (n, of = total) => (of ? Math.round((n / of) * 100) : 0);
   let offset = 0;
 
   return (
@@ -93,6 +95,24 @@ export function TimeInRange({ data }) {
           </ul>
         </div>
       )}
+
+      <div className="tir-compare" role="group" aria-label="This month compared with last month">
+        {PERIODS.map((p) => {
+          const d = data[p.key];
+          const n = totalOf(d);
+          return (
+            <div key={p.key} className="tir-compare__row">
+              <span className="tir-compare__label">{p.label}</span>
+              <span className="tir-compare__bar" aria-hidden="true">
+                {n > 0 && SEGMENTS.map((s) => (
+                  <i key={s.key} style={{ width: ready ? `${(d[s.key] / n) * 100}%` : '0%', background: s.color }} />
+                ))}
+              </span>
+              <span className="tir-compare__value">{n ? `${pct(d.ok, n)}% in range` : 'No data'}</span>
+            </div>
+          );
+        })}
+      </div>
       <p className="tir__note">Many care teams aim for more than 70% of readings in range. Follow your doctor's advice.</p>
     </>
   );
