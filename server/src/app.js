@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import { config } from './config.js';
 import authRoutes from './routes/auth.js';
 import readingRoutes from './routes/readings.js';
+import reportRoutes from './routes/reports.js';
 
 export function createApp() {
   const app = express();
@@ -14,6 +15,7 @@ export function createApp() {
   app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
   app.use('/api/auth', authRoutes);
   app.use('/api/readings', readingRoutes);
+  app.use('/api/reports', reportRoutes);
 
   app.use((req, res) => res.status(404).json({ error: 'Not found' }));
   // eslint-disable-next-line no-unused-vars

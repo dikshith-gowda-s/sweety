@@ -4,7 +4,7 @@ import { slotLabel } from '../constants/slots.js';
 import { MESSAGES, validateReading } from '../utils/readingValidation.js';
 
 // Sort a day's readings in real-life order: morning first, dinner last.
-const SLOT_ORDER =
+export const SLOT_ORDER =
   "array_position(ARRAY['morning_fasting','after_breakfast','after_lunch','after_dinner']::text[], slot::text)";
 
 const notFound = () => new HttpError(404, 'Reading not found.');
