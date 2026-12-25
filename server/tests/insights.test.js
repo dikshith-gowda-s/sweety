@@ -33,7 +33,7 @@ describe('Insights', () => {
 
     expect(body.month).toMatchObject({ from: '2026-10-01', to: '2026-10-31' });
     expect(body.month.days).toHaveLength(31);
-    expect(body.month.days.find((d) => d.date === '2026-10-14')).toEqual({
+    expect(body.month.days.find((d) => d.date === '2026-10-14')).toMatchObject({
       date: '2026-10-14', count: 3, average: 124.3, status: 'ok', future: false,
     });
     expect(body.month.days[0]).toMatchObject({ count: 0, average: null, status: null });

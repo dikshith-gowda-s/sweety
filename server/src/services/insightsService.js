@@ -49,13 +49,15 @@ export async function buildInsights(userId, date, { name } = {}) {
   for (const r of rows) {
     if (!within(r, month)) continue;
     if (!byDay.has(r.date)) byDay.set(r.date, []);
-    byDay.get(r.date).push(r.value);
+    byDay.get(r.date).push(r);
   }
   const days = [];
   for (let d = month.from; d <= month.to; d = addDays(d, 1)) {
-    const values = byDay.get(d) ?? [];
+    const dayRows = byDay.get(d) ?? [];
+    const values = dayRows.map((r) => r.value);
+    const slots = Object.fromEntries(SLOTS.map((s) => { const r = dayRows.find((x) => x.slot === s.key); return [s.key, r ? statusOf(r.slot, r.value) : null]; }));
     const average = values.length ? round1(avg(values)) : null;
-    days.push({ date: d, count: values.length, average, status: average === null ? null : dayStatus(average), future: d > today });
+    days.push({ date: d, count: values.length, average, status: average === null ? null : dayStatus(average), slots, future: d > today });
   }
 
   // 2. Time in range, using each slot's own target.
