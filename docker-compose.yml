@@ -1,3 +1,15 @@
+# Development:  docker compose up -d                        -> Postgres + Redis only
+# Full app:     docker compose --profile app up -d --build  -> + API, worker and website on http://localhost:8088
+
+x-api-env: &api-env
+  DATABASE_URL: postgres://sweety:sweety@db:5432/sweety
+  REDIS_URL: redis://redis:6379
+  JWT_SECRET: ${JWT_SECRET:-local-docker-secret-change-me}
+  JWT_EXPIRES_IN: 7d
+  CLIENT_ORIGIN: http://localhost:8088
+  APP_TIMEZONE: Asia/Kolkata
+  TRUST_PROXY: 1
+
 services:
   db:
     image: postgres:16
@@ -12,13 +24,51 @@ services:
       - ./server/src/db/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U sweety"]
-      interval: 5s
-      retries: 10
+      interval: 3s
+      timeout: 3s
+      retries: 20
 
   redis:
     image: redis:7-alpine
     ports:
       - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    profiles: ["app"]
+    build: ./server
+    environment: *api-env
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  worker:
+    profiles: ["app"]
+    build: ./server
+    command: ["node", "src/worker.js"]
+    environment: *api-env
+    depends_on:
+      api:
+        condition: service_started
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    profiles: ["app"]
+    build: ./client
+    ports:
+      - "8088:80"
+    depends_on:
+      - api
+    restart: unless-stopped
 
 volumes:
   pgdata:

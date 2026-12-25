@@ -10,6 +10,7 @@ import sharingRoutes from './routes/sharing.js';
 
 export function createApp() {
   const app = express();
+  if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PROXY) || 1);
   app.use(helmet());
   app.use(cors({ origin: config.clientOrigin }));
   app.use(express.json({ limit: '10kb' }));
