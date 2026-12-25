@@ -301,3 +301,27 @@ button, input, select { font: inherit; color: inherit; }
 .toast { padding: 14px 18px; border-radius: 14px; background: var(--text); color: #fff; font-weight: 700; box-shadow: var(--shadow); animation: toast-in 0.25s ease; }
 .toast--error { background: var(--danger); }
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
+
+/* ---------- Trend chart + history ---------- */
+.grid-2 { display: grid; gap: 24px; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; }
+@media (max-width: 1000px) { .grid-2 { grid-template-columns: 1fr; } }
+.tab[aria-pressed='true'] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+.skeleton--chart { min-height: 280px; border-radius: 16px; }
+.chart-tip { padding: 10px 14px; border-radius: 12px; background: var(--text); color: #fff; box-shadow: var(--shadow); font-size: 0.9rem; }
+.chart-tip__date { font-weight: 800; margin-bottom: 2px; }
+.chart-tip__muted { opacity: 0.75; font-size: 0.82rem; }
+.chart-legend { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 0.85rem; margin-top: 8px; }
+.chart-legend__band { width: 18px; height: 12px; border-radius: 4px; background: rgb(43 122 59 / 20%); }
+.chart-table { margin-top: 12px; }
+.chart-table summary { cursor: pointer; font-weight: 700; color: var(--brand); width: fit-content; }
+.chart-table__scroll { max-height: 260px; overflow: auto; margin-top: 10px; }
+.chart-table table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.chart-table th, .chart-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+.chart-table thead th { color: var(--muted); font-weight: 700; position: sticky; top: 0; background: var(--surface); }
+.chart-table tbody th { font-weight: 600; }
+.history { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.history li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border); flex-wrap: wrap; }
+.history__date { font-weight: 700; }
+.history__slot { color: var(--muted); font-size: 0.88rem; }
+.pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
+.pager span { color: var(--muted); font-weight: 600; font-size: 0.9rem; }

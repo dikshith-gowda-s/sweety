@@ -56,3 +56,30 @@ export async function buildAllReports(userId, date) {
   const [daily, monthToDate, monthly] = await Promise.all(REPORT_TYPES.map((t) => buildReport(userId, t, date)));
   return { date, daily, monthToDate, monthly };
 }
+
+export const TREND_DAYS = [7, 30, 90];
+
+/** One point per day (days without readings are null) for the trend chart. */
+export async function buildTrend(userId, to, days) {
+  const from = addDays(to, -(days - 1));
+  const { rows } = await query(
+    `SELECT reading_date AS date, ROUND(AVG(value)::numeric, 1) AS average,
+            MIN(value) AS lowest, MAX(value) AS highest, COUNT(*)::int AS count
+     FROM readings WHERE user_id = $1 AND reading_date BETWEEN $2 AND $3
+     GROUP BY reading_date ORDER BY reading_date`,
+    [userId, from, to],
+  );
+  const byDate = new Map(rows.map((r) => [r.date, r]));
+  const points = [];
+  for (let d = from; d <= to; d = addDays(d, 1)) {
+    const r = byDate.get(d);
+    points.push({
+      date: d,
+      average: r ? Number(r.average) : null,
+      lowest: r ? r.lowest : null,
+      highest: r ? r.highest : null,
+      count: r ? r.count : 0,
+    });
+  }
+  return { range: { from, to }, days, points };
+}

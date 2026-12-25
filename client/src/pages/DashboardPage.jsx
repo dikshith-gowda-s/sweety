@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../api.js';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { AppHeader } from '../components/AppHeader.jsx';
+import { HistoryPanel } from '../components/HistoryPanel.jsx';
 import { Modal } from '../components/Modal.jsx';
 import { ReadingForm } from '../components/ReadingForm.jsx';
 import { ReportsPanel } from '../components/ReportsPanel.jsx';
@@ -9,6 +10,9 @@ import { SlotCard } from '../components/SlotCard.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { SLOTS } from '../lib/glucose.js';
 import { formatLongDate, todayISO } from '../lib/dates.js';
+
+// The chart library is large, so it is only downloaded when the dashboard needs it.
+const TrendChart = lazy(() => import('../components/TrendChart.jsx').then((m) => ({ default: m.TrendChart })));
 
 function greeting() {
   const h = new Date().getHours();
@@ -25,6 +29,7 @@ export default function DashboardPage() {
   const [reports, setReports] = useState(null);
   const [error, setError] = useState('');
   const [editing, setEditing] = useState(null); // { mode: 'add', slot } or { mode: 'edit', reading }
+  const [version, setVersion] = useState(0); // bumps after every change so the chart and history refresh
   const latestRequest = useRef(0);
 
   const load = useCallback(async () => {
@@ -51,6 +56,7 @@ export default function DashboardPage() {
     if (isEdit) await api(`/readings/${editing.reading.id}`, { method: 'PUT', body: values });
     else await api('/readings', { method: 'POST', body: values });
     setEditing(null);
+    setVersion((v) => v + 1);
     toast(isEdit ? 'Reading updated' : 'Reading saved');
     if (values.date !== date) setDate(values.date);
     else load();
@@ -59,6 +65,7 @@ export default function DashboardPage() {
   async function remove(reading) {
     try {
       await api(`/readings/${reading.id}`, { method: 'DELETE' });
+      setVersion((v) => v + 1);
       toast('Reading deleted');
       load();
     } catch (err) {
@@ -141,6 +148,17 @@ export default function DashboardPage() {
         <section className="card" aria-labelledby="reports-title">
           <ReportsPanel reports={current} />
         </section>
+
+        <div className="grid-2">
+          <section className="card" aria-labelledby="trend-title">
+            <Suspense fallback={<div className="skeleton skeleton--chart" aria-hidden="true" />}>
+              <TrendChart date={date} version={version} />
+            </Suspense>
+          </section>
+          <section className="card" aria-labelledby="history-title">
+            <HistoryPanel version={version} />
+          </section>
+        </div>
 
         <p className="note">
           Target ranges are general guidance (fasting 70–130, after meals 70–180 mg/dl), not medical advice.
