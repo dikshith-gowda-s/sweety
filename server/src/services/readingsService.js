@@ -2,6 +2,7 @@ import { query } from '../db/pool.js';
 import { HttpError } from '../utils/httpError.js';
 import { slotLabel } from '../constants/slots.js';
 import { MESSAGES, validateReading } from '../utils/readingValidation.js';
+import { invalidateUserReports } from '../cache/cache.js';
 
 // Sort a day's readings in real-life order: morning first, dinner last.
 export const SLOT_ORDER =
@@ -74,6 +75,7 @@ export async function createReading(userId, input) {
       'INSERT INTO readings (user_id, reading_date, slot, value) VALUES ($1, $2, $3, $4) RETURNING *',
       [userId, input.date, input.slot, input.value],
     );
+    await invalidateUserReports(userId);
     return toReading(rows[0]);
   } catch (err) {
     return rethrowDuplicate(err, input.slot);
@@ -91,6 +93,7 @@ export async function updateReading(userId, id, body = {}) {
        WHERE id = $4 AND user_id = $5 RETURNING *`,
       [input.date, input.slot, input.value, existing.id, userId],
     );
+    await invalidateUserReports(userId);
     return toReading(rows[0]);
   } catch (err) {
     return rethrowDuplicate(err, input.slot);
@@ -100,4 +103,5 @@ export async function updateReading(userId, id, body = {}) {
 export async function deleteReading(userId, id) {
   const existing = await getRow(userId, id);
   await query('DELETE FROM readings WHERE id = $1 AND user_id = $2', [existing.id, userId]);
+  await invalidateUserReports(userId);
 }
