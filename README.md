@@ -2,6 +2,11 @@
 
 # 🩸 Sweety: Blood Glucose Tracker
 
+**🌐 Live demo:** https://sweety-one-iota.vercel.app
+**Patient login:** demo@sweety.app / Demo@12345 · **Doctor login:** doctor@sweety.app / Doctor@12345
+
+> The free API server sleeps when idle, so the **first login can take ~50 seconds**. The live version runs without Redis and the reminder worker; run `docker compose --profile app up` to see the full stack.
+
 **Log blood sugar in seconds. Understand it at a glance.**
 A full-stack MERN-style app with **PostgreSQL**, built to be simple enough for elderly users and clear enough for their doctors.
 
