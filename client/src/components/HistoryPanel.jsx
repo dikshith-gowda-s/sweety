@@ -4,7 +4,7 @@ import { formatDate } from '../lib/dates.js';
 import { statusFor } from '../lib/glucose.js';
 import { StatusBadge } from './StatusBadge.jsx';
 
-const PAGE_SIZE = 8;
+const PAGE_SIZE = 5;
 
 export function HistoryPanel({ version }) {
   const [page, setPage] = useState(1);

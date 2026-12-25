@@ -325,3 +325,8 @@ button, input, select { font: inherit; color: inherit; }
 .history__slot { color: var(--muted); font-size: 0.88rem; }
 .pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
 .pager span { color: var(--muted); font-weight: 600; font-size: 0.9rem; }
+
+/* Trend and History cards share the same height */
+.grid-2 { align-items: stretch; }
+.grid-2 > .card { display: flex; flex-direction: column; }
+.grid-2 .pager { margin-top: auto; padding-top: 14px; }
