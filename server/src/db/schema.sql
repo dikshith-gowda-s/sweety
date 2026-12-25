@@ -29,3 +29,14 @@ CREATE TABLE IF NOT EXISTS doctor_patients (
   patient_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   PRIMARY KEY (doctor_id, patient_id)
 );
+
+-- Daily reminder log (written by the BullMQ worker)
+CREATE TABLE IF NOT EXISTS reminder_logs (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  reminder_date DATE NOT NULL,
+  readings_count INTEGER NOT NULL,
+  missing_slots TEXT[] NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (user_id, reminder_date)
+);
