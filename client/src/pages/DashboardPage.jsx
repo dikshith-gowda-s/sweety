@@ -9,6 +9,9 @@ import { ReportsPanel } from '../components/ReportsPanel.jsx';
 import { SlotCard } from '../components/SlotCard.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { ShareWithDoctor } from '../components/ShareWithDoctor.jsx';
+import { InsightsBoard } from '../components/InsightsBoard.jsx';
+import { ReadAloud } from '../components/ReadAloud.jsx';
+import { shortName } from '../lib/names.js';
 import { SLOTS } from '../lib/glucose.js';
 import { formatLongDate, todayISO } from '../lib/dates.js';
 
@@ -87,7 +90,7 @@ export default function DashboardPage() {
         <section className="hero-card" aria-labelledby="hero-title">
           <div>
             <p className="eyebrow">{isToday ? `Today · ${formatLongDate(today)}` : `Viewing ${formatLongDate(date)}`}</p>
-            <h1 id="hero-title">{greeting()}, {user.name.split(' ')[0]} 👋</h1>
+            <h1 id="hero-title">{greeting()}, {shortName(user.name)} 👋</h1>
             <div className="progress">
               <p className="progress__label">{count} of 4 readings logged {isToday ? 'today' : 'on this day'}</p>
               <div className="progress__track" role="progressbar" aria-label="Readings logged" aria-valuemin={0} aria-valuemax={4} aria-valuenow={count}>
@@ -101,6 +104,7 @@ export default function DashboardPage() {
               <input id="view-date" type="date" value={date} max={today} onChange={changeDate} />
             </div>
             <div className="row">
+              <ReadAloud reports={current} isToday={isToday} />
               {!isToday && <button type="button" className="btn btn--glass" onClick={() => setDate(today)}>Back to today</button>}
               <button
                 type="button"
@@ -145,6 +149,8 @@ export default function DashboardPage() {
               })}
           </div>
         </section>
+
+        <InsightsBoard date={date} version={version} onSelectDate={setDate} />
 
         <section className="card" aria-labelledby="reports-title">
           <ReportsPanel reports={current} />

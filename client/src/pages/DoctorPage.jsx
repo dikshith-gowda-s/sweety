@@ -3,6 +3,7 @@ import { api } from '../api.js';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { AppHeader } from '../components/AppHeader.jsx';
 import { ReportsPanel } from '../components/ReportsPanel.jsx';
+import { InsightsBoard } from '../components/InsightsBoard.jsx';
 import { todayISO } from '../lib/dates.js';
 
 const TrendChart = lazy(() => import('../components/TrendChart.jsx').then((m) => ({ default: m.TrendChart })));
@@ -106,6 +107,7 @@ export default function DoctorPage() {
             </section>
 
             <div className="doctor-main">
+              <InsightsBoard key={selectedId} basePath={`/doctor/patients/${selectedId}/reports`} date={date} onSelectDate={setDate} />
               <section className="card" aria-labelledby="reports-title">
                 {selected && <p className="eyebrow eyebrow--muted">{selected.name} · {selected.email}</p>}
                 <ReportsPanel key={selectedId} reports={current} />
