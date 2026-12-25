@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { STATUS } from '../lib/glucose.js';
+import { CountUp } from './CountUp.jsx';
 
 const R = 52;
 const C = 2 * Math.PI * R;
 const SEGMENTS = [
-  { key: 'ok', color: '#2f9e44', label: 'In range' },
-  { key: 'high', color: '#f08c00', label: 'High' },
-  { key: 'low', color: '#1c7ed6', label: 'Low' },
+  { key: 'ok', color: '#4ade80', label: 'In range' },
+  { key: 'high', color: '#fbbf24', label: 'High' },
+  { key: 'low', color: '#60a5fa', label: 'Low' },
 ];
 const PERIODS = [
   { key: 'monthToDate', label: 'This month' },
@@ -59,7 +60,7 @@ export function TimeInRange({ data }) {
             role="img"
             aria-label={`${pct(t.ok)}% in range, ${pct(t.high)}% high, ${pct(t.low)}% low, from ${total} readings`}
           >
-            <circle cx="70" cy="70" r={R} fill="none" stroke="#f5efeb" strokeWidth="16" />
+            <circle cx="70" cy="70" r={R} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="16" />
             {SEGMENTS.map((s) => {
               const length = (t[s.key] / total) * C;
               const circle = (
@@ -80,7 +81,7 @@ export function TimeInRange({ data }) {
               offset += length;
               return circle;
             })}
-            <text x="70" y="68" textAnchor="middle" className="tir__pct">{pct(t.ok)}%</text>
+            <text x="70" y="68" textAnchor="middle" className="tir__pct"><CountUp value={pct(t.ok)} />%</text>
             <text x="70" y="88" textAnchor="middle" className="tir__label">in range</text>
           </svg>
           <ul className="tir__legend">

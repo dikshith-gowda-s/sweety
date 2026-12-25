@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { formatRange } from '../lib/dates.js';
 import { statusFor } from '../lib/glucose.js';
 import { StatusBadge } from './StatusBadge.jsx';
+import { CountUp } from './CountUp.jsx';
 
 const TABS = [
   { key: 'daily', label: 'Daily' },
@@ -13,7 +14,7 @@ function Stat({ label, value, unit = 'mg/dl', main = false }) {
   return (
     <div className={`stat${main ? ' stat--main' : ''}`}>
       <p className="stat__label">{label}</p>
-      <p className="stat__value">{value}{unit && <span className="stat__unit">{unit}</span>}</p>
+      <p className="stat__value"><CountUp value={value} />{unit && <span className="stat__unit">{unit}</span>}</p>
     </div>
   );
 }

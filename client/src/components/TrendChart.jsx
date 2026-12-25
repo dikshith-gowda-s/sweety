@@ -4,7 +4,7 @@ import { api } from '../api.js';
 import { formatDate } from '../lib/dates.js';
 
 const PERIODS = [7, 30, 90];
-const AXIS_TICK = { fill: '#625a68', fontSize: 12 };
+const AXIS_TICK = { fill: '#a49db3', fontSize: 12 };
 
 function ChartTooltip({ active, payload }) {
   if (!active || !payload?.length) return null;
@@ -75,8 +75,9 @@ export function TrendChart({ date, version, basePath = '/reports' }) {
           >
             <ResponsiveContainer width="100%" height={280}>
               <LineChart data={points} margin={{ top: 10, right: 12, bottom: 0, left: -12 }}>
-                <ReferenceArea y1={70} y2={180} fill="#2b7a3b" fillOpacity={0.08} ifOverflow="extendDomain" />
-                <CartesianGrid stroke="#ebe2dc" strokeDasharray="4 4" vertical={false} />
+                <defs><linearGradient id="trendLine" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stopColor="#a78bfa" /><stop offset="100%" stopColor="#ff4d8d" /></linearGradient></defs>
+                <ReferenceArea y1={70} y2={180} fill="#4ade80" fillOpacity={0.08} ifOverflow="extendDomain" />
+                <CartesianGrid stroke="rgba(255,255,255,0.08)" strokeDasharray="4 4" vertical={false} />
                 <XAxis
                   dataKey="date"
                   tickFormatter={(d) => formatDate(d, { day: 'numeric', month: 'short' })}
@@ -86,13 +87,13 @@ export function TrendChart({ date, version, basePath = '/reports' }) {
                   minTickGap={24}
                 />
                 <YAxis domain={[40, (dataMax) => Math.max(200, Math.ceil(dataMax / 40) * 40)]} tickCount={5} allowDecimals={false} tick={AXIS_TICK} tickLine={false} axisLine={false} width={48} />
-                <Tooltip content={<ChartTooltip />} cursor={{ stroke: '#c2255c', strokeOpacity: 0.25 }} />
+                <Tooltip content={<ChartTooltip />} cursor={{ stroke: '#ff4d8d', strokeOpacity: 0.25 }} />
                 <Line
                   type="monotone"
                   dataKey="average"
-                  stroke="#c2255c"
+                  stroke="url(#trendLine)"
                   strokeWidth={3}
-                  dot={days <= 30 ? { r: 3, fill: '#c2255c', strokeWidth: 0 } : false}
+                  dot={days <= 30 ? { r: 3, fill: '#ff4d8d', strokeWidth: 0 } : false}
                   activeDot={{ r: 6 }}
                   connectNulls
                 />

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { statusFor } from '../lib/glucose.js';
 import { StatusBadge } from './StatusBadge.jsx';
+import { CountUp } from './CountUp.jsx';
 
 export function SlotCard({ slot, reading, onAdd, onEdit, onDelete }) {
   const [confirming, setConfirming] = useState(false);
@@ -18,7 +19,7 @@ export function SlotCard({ slot, reading, onAdd, onEdit, onDelete }) {
 
       {reading ? (
         <>
-          <p className="slot-card__value"><span>{reading.value}</span>mg/dl</p>
+          <p className="slot-card__value"><span><CountUp value={reading.value} /></span>mg/dl</p>
           <div><StatusBadge status={statusFor(slot.key, reading.value)} /></div>
           {confirming ? (
             <div className="slot-card__confirm" role="group" aria-label={`Confirm deleting the ${slot.label} reading`}>

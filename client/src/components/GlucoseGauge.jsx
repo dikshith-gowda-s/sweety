@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { slotByKey, statusFor, STATUS } from '../lib/glucose.js';
+import { CountUp } from './CountUp.jsx';
 
 const MIN = 40;
 const MAX = 300;
@@ -57,7 +58,7 @@ export function GlucoseGauge({ reading, isToday, loading }) {
         {loading && <span className="gauge__value">…</span>}
         {!loading && reading && (
           <>
-            <span className="gauge__value">{reading.value}<small> mg/dl</small></span>
+            <span className="gauge__value"><CountUp value={reading.value} /><small> mg/dl</small></span>
             <span className="gauge__meta">Latest · {reading.slotLabel}</span>
             <span className={`badge badge--${status}`}><span aria-hidden="true">{STATUS[status].icon}</span> {STATUS[status].label}</span>
           </>
