@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import { config } from './config.js';
+import authRoutes from './routes/auth.js';
 
 export function createApp() {
   const app = express();
@@ -10,12 +11,18 @@ export function createApp() {
   app.use(express.json({ limit: '10kb' }));
 
   app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
+  app.use('/api/auth', authRoutes);
 
   app.use((req, res) => res.status(404).json({ error: 'Not found' }));
   // eslint-disable-next-line no-unused-vars
   app.use((err, req, res, next) => {
+    if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'Invalid request body.' });
     if (!err.status || err.status >= 500) console.error(err);
-    res.status(err.status || 500).json({ error: err.expose ? err.message : 'Something went wrong. Please try again.' });
+    const status = err.status || 500;
+    res.status(status).json({
+      error: err.expose ? err.message : 'Something went wrong. Please try again.',
+      ...(err.field && { field: err.field }),
+    });
   });
   return app;
 }
