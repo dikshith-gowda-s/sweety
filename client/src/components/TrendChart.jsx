@@ -75,7 +75,7 @@ export function TrendChart({ date, version }) {
           >
             <ResponsiveContainer width="100%" height={280}>
               <LineChart data={points} margin={{ top: 10, right: 12, bottom: 0, left: -12 }}>
-                <ReferenceArea y1={70} y2={180} fill="#2b7a3b" fillOpacity={0.08} />
+                <ReferenceArea y1={70} y2={180} fill="#2b7a3b" fillOpacity={0.08} ifOverflow="extendDomain" />
                 <CartesianGrid stroke="#ebe2dc" strokeDasharray="4 4" vertical={false} />
                 <XAxis
                   dataKey="date"
@@ -85,7 +85,7 @@ export function TrendChart({ date, version }) {
                   axisLine={false}
                   minTickGap={24}
                 />
-                <YAxis domain={[40, 'auto']} tick={AXIS_TICK} tickLine={false} axisLine={false} width={48} />
+                <YAxis domain={[40, (dataMax) => Math.max(200, Math.ceil(dataMax / 40) * 40)]} tickCount={5} allowDecimals={false} tick={AXIS_TICK} tickLine={false} axisLine={false} width={48} />
                 <Tooltip content={<ChartTooltip />} cursor={{ stroke: '#c2255c', strokeOpacity: 0.25 }} />
                 <Line
                   type="monotone"
